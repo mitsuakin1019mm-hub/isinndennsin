@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f9a8c4">
+<title>以心伝心ゲーム</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700;900&family=M+PLUS+1p:wght@800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1f2a44; --cream:#fff8ec; --paper:#ffffff; --red:#e8553d; --gold:#f2b134; --teal:#2a9d8f;
+  --mute:#7b8397; --line:#eadfc9;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px;-webkit-text-size-adjust:100%}
+body{font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;
+  background:var(--cream);color:var(--ink);min-height:100vh;min-height:100dvh;line-height:1.5}
+button{font-family:inherit;font-weight:700;cursor:pointer;border:0;color:inherit}
+input,textarea{font-family:inherit;color:inherit}
+
+/* ===== 参加者（スマホ） ===== */
+.pl{max-width:480px;margin:0 auto;min-height:100dvh;padding:20px 20px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
+.pl-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;min-height:36px}
+.badge{display:inline-block;background:var(--ink);color:var(--cream);font-weight:900;border-radius:999px;padding:4px 16px;font-size:1rem;letter-spacing:.05em}
+.rd{font-weight:700;color:var(--mute);font-size:.95rem}
+.pl-main{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px}
+.title-mark{font-weight:900;font-size:2rem;line-height:1.2;text-align:center}
+.title-mark small{display:block;font-size:.9rem;color:var(--mute);font-weight:700;margin-bottom:6px;letter-spacing:.2em}
+.lead{text-align:center;color:var(--mute);font-weight:700}
+.gridg{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.gbtn{background:var(--paper);border:2px solid var(--ink);border-radius:16px;font-size:1.9rem;font-weight:900;padding:18px 0;box-shadow:0 4px 0 var(--ink);transition:transform .08s,box-shadow .08s}
+.gbtn:active{transform:translateY(4px);box-shadow:0 0 0 var(--ink)}
+.gbtn small{font-size:1rem;margin-left:2px}
+.btn{display:block;width:100%;border-radius:16px;font-weight:900;font-size:1.25rem;padding:16px;background:var(--ink);color:var(--cream);box-shadow:0 4px 0 rgba(0,0,0,.25)}
+.btn:active{transform:translateY(3px);box-shadow:none}
+.btn.red{background:var(--red);color:#fff}
+.btn.teal{background:var(--teal);color:#fff}
+.btn:disabled{opacity:.5}
+.splash{text-align:center}
+.splash .n{font-size:6.5rem;font-weight:900;line-height:1;color:var(--red)}
+.splash .n span{font-size:2.4rem;color:var(--ink)}
+.splash .of{color:var(--mute);font-weight:700;margin-bottom:28px}
+.topic-card{background:var(--paper);border:2px solid var(--ink);border-radius:20px;padding:20px 18px;box-shadow:0 5px 0 var(--ink)}
+.topic-card .lbl{font-size:.8rem;font-weight:900;color:var(--red);letter-spacing:.2em;margin-bottom:6px}
+.topic-card .topic{font-size:1.45rem;font-weight:900;line-height:1.4}
+.ans-in{width:100%;font-size:1.3rem;font-weight:700;padding:16px;border-radius:14px;border:2px solid var(--line);background:#fff;outline:none}
+.ans-in:focus{border-color:var(--ink)}
+.hint{font-size:.85rem;color:var(--mute);text-align:center}
+.sent{background:#e7f6f3;color:#17695f;border-radius:12px;padding:10px 14px;font-weight:700;text-align:center;word-break:break-all}
+.okmark{width:84px;height:84px;border-radius:50%;background:var(--teal);color:#fff;font-size:3rem;font-weight:900;display:grid;place-items:center;margin:0 auto;animation:pop .2s ease}
+.myans{background:#fff;border:2px solid var(--line);border-radius:14px;padding:14px;text-align:center;font-size:1.3rem;font-weight:900;word-break:break-all}
+.warn{background:#fdeceb;color:#a3321f;border-radius:12px;padding:10px 14px;font-weight:700;text-align:center;font-size:.9rem}
+.linkbtn{background:none;color:var(--mute);text-decoration:underline;font-size:.85rem;padding:12px;align-self:center}
+.dots::after{content:"";animation:dots 1.4s steps(4,end) infinite}
+@keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+@keyframes pop{from{transform:translateY(14px) scale(.97);opacity:0}to{transform:none;opacity:1}}
+
+/* ===== 司会（プロジェクター・桜色／極太ゴシック） ===== */
+body.host{
+  --sk:#f9a8c4; --sk2:#fde3ec; --deep:#d63a74; --hink:#161616; --ring:#e60033;
+  font-weight:700;
+  background:#f9a8c4;
+  color:var(--hink);font-size:clamp(13px,min(1.55vw,2.7vh),26px);line-height:1.35}
+.noanim *,.noanim *::after{animation:none!important}
+.hs.fit{height:100vh;min-height:0;padding-bottom:5.6rem;gap:.7rem}
+.hs.fit .rank{flex:1;min-height:0;gap:.35rem}
+.hs.fit .rrow{flex:1 1 0;min-height:0;padding-top:0;padding-bottom:0}
+.hs.fit .title-big{font-size:1.8rem}
+.hs{position:relative;min-height:100vh;padding:1.4rem 3rem 6.5rem;display:flex;flex-direction:column;gap:1.1rem}
+.hb,.card-g,.ans,.rate,.rrow .g,.rrow .no,.rrow .pt,.title-big,.tile b,.panel h3,.auth input,.topic-ed i,.modal h2,.demo,.ans b{font-weight:900}
+.h-top{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.h-brand{font-family:inherit;font-weight:900;background:none;font-size:1.15rem;letter-spacing:.1em;color:#7d1d45;padding:.3rem .6rem;border-radius:10px}
+button.h-brand{cursor:pointer}
+button.h-brand:hover{background:rgba(255,255,255,.7)}
+.h-sub{color:#6b4a56;font-size:.95rem}
+.h-bar{position:fixed;left:0;right:0;bottom:0;display:flex;gap:1rem;justify-content:center;align-items:center;padding:.9rem 2rem;background:rgba(255,248,250,.94);border-top:4px solid var(--hink);z-index:5}
+.hb{background:var(--hink);color:#fff;font-family:inherit;font-size:1.2rem;padding:.7rem 2.2rem;border-radius:12px;box-shadow:0 5px 0 var(--deep)}
+.hb:active{transform:translateY(4px);box-shadow:none}
+.hb.ghost{background:#fff;color:var(--hink);box-shadow:none;border:3px solid var(--hink);font-size:.95rem;padding:.5rem 1.1rem}
+.hb.on{background:var(--deep);color:#fff;border-color:var(--deep)}
+.hb:disabled{opacity:.3}
+.lobby{display:grid;grid-template-columns:minmax(18rem,26rem) 1fr;gap:2.2rem;align-items:start}
+.qrbox{background:#fff;border:5px solid var(--hink);border-radius:22px;padding:1.1rem;text-align:center}
+.qrbox #qr{display:flex;justify-content:center;margin-bottom:.6rem}
+.qrbox #qr img,.qrbox #qr canvas{max-width:100%;height:auto}
+.qrbox .cap{font-size:1rem;margin-bottom:.5rem}
+.qrbox input{width:100%;font-size:.62rem;padding:.4rem;border:2px solid #cfc3c8;border-radius:8px;font-weight:700}
+.qrbox .note{font-size:.6rem;color:var(--ring);font-weight:900;margin-top:.4rem}
+.panel{background:#fff;border:4px solid var(--hink);border-radius:20px;padding:1.1rem 1.4rem}
+.panel h3{font-size:.8rem;letter-spacing:.15em;color:var(--deep);margin-bottom:.7rem}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:.7rem}
+.tile{background:var(--sk2);border:3px solid var(--hink);border-radius:14px;padding:.55rem .4rem;text-align:center}
+.tile b{display:block;font-size:1.5rem}
+.tile span{font-size:.8rem;color:#6b4a56;font-weight:900}
+.tile.full{background:#ffd23f}
+.topic-ed{display:flex;align-items:center;gap:.7rem;margin-bottom:.5rem}
+.topic-ed i{font-style:normal;background:var(--hink);color:#fff;border-radius:999px;width:2rem;height:2rem;flex:none;display:grid;place-items:center;font-size:.9rem}
+.topic-ed i.pr{background:var(--deep)}
+.topic-ed .x{background:#fff;border:3px solid var(--hink);border-radius:10px;width:2.2rem;height:2.2rem;flex:none;font-size:1rem;font-weight:900;line-height:1}
+.topic-ed .x:disabled{opacity:.25}
+.topic-ed input{flex:1;background:#fff;border:3px solid var(--hink);border-radius:10px;font-size:.95rem;padding:.45rem .8rem;outline:none;font-weight:900}
+.topic-ed input:focus{border-color:var(--deep)}
+/* お題ボード */
+.board{position:relative;max-width:84rem;width:100%;margin:0 auto;padding:1rem 2rem;text-align:center;animation:pop .25s ease}
+.board .t{display:block;font-family:"M PLUS 1p","Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;font-weight:800;
+  transform:scaleY(1.22);transform-origin:center;margin:1.6rem 0;text-wrap:balance;line-height:1.3;font-size:4.4rem;color:#161616}
+.board .t.l1{font-size:7rem}.board .t.l2{font-size:5.6rem}.board .t.l3{font-size:4.6rem}.board .t.l4{font-size:3.7rem}
+.board.sm{padding:.2rem 2rem}
+.board.sm .t{font-size:2.6rem;transform:scaleY(1.15);margin:.8rem 0}
+.stage{flex:1;display:flex;align-items:center;min-height:62vh}
+.prog{height:1rem;background:#fff;border:3px solid var(--hink);border-radius:999px;overflow:hidden;margin:.2rem 0 .9rem}
+.prog>div{height:100%;background:var(--deep);transition:width .4s}
+.card{background:#fff;border:6px solid var(--hink);border-radius:26px;padding:1.2rem 2rem 1.5rem;max-width:72rem;width:100%;margin:0 auto;box-shadow:0 10px 0 rgba(22,22,22,.18);animation:pop .2s ease}
+.card-top{display:flex;align-items:center;gap:1.2rem;margin-bottom:.8rem}
+.card-g{background:var(--hink);color:#ffd23f;font-size:2.4rem;padding:.05rem 1.1rem;border-radius:16px;line-height:1.4}
+.card-t{flex:1;font-size:1rem;color:#6b4a56}
+.card-n{font-size:.95rem;color:#6b4a56}
+.ans-grid{display:flex;flex-wrap:wrap;gap:1.1rem 1.3rem;justify-content:center;align-items:center;min-height:10rem;padding:1rem .5rem 1.4rem}
+.ans{position:relative;background:var(--sk2);border:5px solid var(--hink);border-radius:18px;padding:.5em .9em;font-family:inherit;font-size:1.9rem;line-height:1.2;color:var(--hink);cursor:pointer;animation:pop .18s ease backwards}
+.ans:active{transform:scale(.97)}
+.ans b{position:absolute;right:-.7rem;top:-.9rem;background:var(--deep);color:#fff;border-radius:999px;font-size:.62em;min-width:1.9em;height:1.9em;display:grid;place-items:center;padding:0 .3em;border:3px solid var(--hink)}
+.ans small{display:block;font-size:.4em;color:#6b4a56;font-weight:900}
+.ans.on{background:#fff}
+.ans.on::after{content:"";position:absolute;inset:-.7rem -1rem;border:.5rem solid var(--ring);border-radius:50%;transform:rotate(-4deg);pointer-events:none;animation:ring .25s ease}
+@keyframes ring{from{transform:rotate(-4deg) scale(1.5);opacity:0}to{transform:rotate(-4deg) scale(1);opacity:1}}
+.tools{display:flex;gap:.6rem;justify-content:center;margin-bottom:.8rem;flex-wrap:wrap}
+.score{display:grid;grid-template-columns:1fr auto;gap:1.4rem;align-items:center;border-top:4px dashed #cfc3c8;padding-top:1rem}
+.meter{height:2.2rem;background:var(--sk2);border:4px solid var(--hink);border-radius:999px;overflow:hidden}
+.meter>div{height:100%;background:linear-gradient(90deg,#ff9ebb,var(--deep));transition:width .5s}
+.rate{font-size:3.2rem;line-height:1;text-align:right}
+.rate small{font-size:1.1rem;color:#6b4a56}
+.rate em{display:block;font-style:normal;font-size:.9rem;color:var(--deep);font-weight:900}
+.hintline{text-align:center;color:#6b4a56;font-size:.85rem;font-weight:900}
+.rank{display:flex;flex-direction:column;gap:.4rem;max-width:62rem;width:100%;margin:0 auto}
+.rrow{display:grid;grid-template-columns:3.6rem 5rem 1fr 9rem;gap:1rem;align-items:center;background:#fff;border:4px solid var(--hink);border-radius:14px;padding:.25rem 1rem;animation:pop .2s ease backwards}
+.rrow .no{font-size:1.6rem;text-align:center;color:var(--deep)}
+.rrow .g{font-size:1.5rem}
+.rrow .bar{height:1.3rem;background:var(--sk2);border:3px solid var(--hink);border-radius:999px;overflow:hidden}
+.rrow .bar>div{height:100%;background:var(--deep);transition:width .8s}
+.rrow .pt{text-align:right;font-size:1.3rem;line-height:1.15}
+.rrow .pt small{display:block;font-size:.7rem;color:var(--deep);font-weight:900}
+.rrow.r1{background:#ffd23f}.rrow.r2{background:#e6e9f0}.rrow.r3{background:#f5c9a1}
+.rrow.hid{opacity:.4}
+.title-big{text-align:center;font-size:2.1rem}
+.title-big span{color:var(--deep)}
+.demo{background:var(--ring);color:#fff;font-size:.75rem;padding:.2rem .8rem;border-radius:999px;margin-left:.5rem}
+.auth{max-width:24rem;margin:15vh auto;text-align:center;display:flex;flex-direction:column;gap:1rem}
+.auth input{padding:.8rem;border-radius:12px;border:4px solid var(--hink);background:#fff;font-size:1.2rem;text-align:center}
+.mini{font-size:.8rem;color:#6b4a56;font-weight:900}
+.adm{display:flex;gap:.6rem;flex-wrap:wrap}
+.modal-bg{position:fixed;inset:0;background:rgba(22,22,22,.5);z-index:20;display:grid;place-items:center;padding:1rem}
+.modal{background:#fff;border:6px solid var(--hink);border-radius:24px;padding:1.8rem 2.2rem;max-width:34rem;text-align:center;animation:pop .25s ease}
+.modal h2{font-size:1.5rem;margin-bottom:.8rem}
+.modal p{font-weight:900;font-size:.95rem;color:#6b4a56;margin-bottom:1.4rem}
+.modal .row{display:flex;gap:1rem;justify-content:center}
+@media (max-width:900px){.lobby{grid-template-columns:1fr}.hs{padding:1.2rem 1.2rem 7rem}.board .t{font-size:2.2rem}.rrow{grid-template-columns:2.6rem 3.4rem 1fr 6rem}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+/* =====================================================
+   設定：Apps Script の /exec URL をここに貼る。
+   空のままなら「デモモード」（同じブラウザ内だけで動く練習用）
+   ===================================================== */
+const API_URL = 'https://script.google.com/macros/s/AKfycbzD2bqpoVmJCIfGx-H6yVDalGkX1fIPNH9-W78uy4K4j1U6s2oauBQ92dr7XgnLFv4z4Q/exec';
+
+const GROUPS = ['A','B','C','D','E','F','G','H'];
+const IS_HOST = /[?&]host\b/.test(location.search) || location.hash === '#host';
+const DEMO = !API_URL;
+const $app = document.getElementById('app');
+
+/* ---------- 共通 ---------- */
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = (() => {
+  const mem = {};
+  return {
+    get(k){ try{ const v = localStorage.getItem(k); return v === null ? (mem[k] ?? null) : v; }catch(e){ return mem[k] ?? null; } },
+    set(k,v){ mem[k] = String(v); try{ localStorage.setItem(k, v); }catch(e){} },
+    del(k){ delete mem[k]; try{ localStorage.removeItem(k); }catch(e){} }
+  };
+})();
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+/* 同じ言葉の自動まとめ：全角半角・カタカナ/ひらがな・空白記号・長音を無視 */
+function norm(s){
+  s = String(s).normalize('NFKC').toLowerCase();
+  s = s.replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
+  s = s.replace(/[\s　、。，．,.!！?？ー~〜・「」『』"'’“”…]/g, '');
+  return s;
+}
+function defaultState(){
+  return {
+    round: 0, phase: 'idle', total: 5,
+    topics: [
+      '生徒がテスト前日に言いそうなこと',
+      '職員室で一番よく聞くフレーズ',
+      '校長先生が朝礼で言いそうなこと',
+      '二次会で誰かが言いそうなこと',
+      '来年の自分に一言'
+    ],
+    merges: {}   // ※「○をつけた答え」の保存に使う（r|卓 → 答えキーの配列）
+  };
+}
+
+/* お試し問・スキップの設定は state.merges._cfg に保存（Code.gs は変更不要） */
+function cfgOf(st){
+  const c = (st && st.merges && st.merges._cfg) || {};
+  return { practice: !!c.practice, skip: Array.isArray(c.skip) ? c.skip : [], last: typeof c.last === 'number' ? c.last : null };
+}
+function isPractice(st, r){ return cfgOf(st).practice && r === 1; }
+function realTotal(st){ return st.total - (cfgOf(st).practice ? 1 : 0); }
+function roundLabel(st, r){ return isPractice(st, r) ? 'お試し' : `第${r - (cfgOf(st).practice ? 1 : 0)}問`; }
+function progLabel(st, r){ return isPractice(st, r) ? 'お試し' : `${roundLabel(st, r)} / ${realTotal(st)}`; }
+
+/* ---------- API（本番：Apps Script / デモ：localStorage） ---------- */
+function mockApi(a, p){
+  let db = null;
+  try{ db = JSON.parse(store.get('ishin_mock')); }catch(e){}
+  if(!db) db = { state: defaultState(), answers: [], players: [] };
+  const save = () => store.set('ishin_mock', JSON.stringify(db));
+  if(a === 'state') return { ok:true, state: db.state };
+  if(a === 'join'){
+    const x = db.players.find(r => r.d === p.device);
+    if(x) x.g = p.group; else db.players.push({ d: p.device, g: p.group });
+    save(); return { ok:true };
+  }
+  if(a === 'submit'){
+    if(db.state.phase !== 'answering' || +p.round !== db.state.round) return { ok:false, error:'closed' };
+    const r = +p.round, t = String(p.text || '').slice(0, 40);
+    const x = db.answers.find(q => q.r === r && q.d === p.device);
+    if(x){ x.g = p.group; x.a = t; } else db.answers.push({ r, g: p.group, d: p.device, a: t });
+    save(); return { ok:true };
+  }
+  if(a === 'host') return { ok:true, state: db.state, answers: db.answers, players: db.players };
+  if(a === 'setState'){ db.state.round = +p.round; db.state.phase = p.phase; save(); return { ok:true }; }
+  if(a === 'setTopics'){ db.state.topics = JSON.parse(p.topics); db.state.total = db.state.topics.length; save(); return { ok:true }; }
+  if(a === 'setMerges'){ db.state.merges = JSON.parse(p.merges); save(); return { ok:true }; }
+  if(a === 'bulk'){
+    JSON.parse(p.rows).forEach(x => {
+      db.answers.push({ r:+p.round, g:x.g, d:x.d, a:x.a });
+      if(!db.players.find(q => q.d === x.d)) db.players.push({ d:x.d, g:x.g });
+    });
+    save(); return { ok:true };
+  }
+  if(a === 'reset'){ const t = db.state.topics; db = { state: defaultState(), answers: [], players: [] }; db.state.topics = t; save(); return { ok:true }; }
+  return { ok:false, error:'unknown' };
+}
+async function api(action, params = {}){
+  if(DEMO){ await sleep(30); return mockApi(action, params); }
+  const qs = new URLSearchParams(Object.assign({ action }, params, { _t: Date.now() }));
+  const res = await fetch(API_URL + '?' + qs.toString());
+  return res.json();
+}
+
+/* =====================================================
+   参加者画面
+   ===================================================== */
+const Pl = { group:null, state:null, err:false, key:'', ack:0, mine:{}, done:{}, edit:null, device:null, msg:'' };
+
+function plDevice(){
+  const q = new URLSearchParams(location.search).get('d');
+  if(q) return q;
+  let d = store.get('ishin_dev');
+  if(!d){ d = 'd' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); store.set('ishin_dev', d); }
+  return d;
+}
+function plSave(){
+  store.set('ishin_ack', Pl.ack);
+  store.set('ishin_mine', JSON.stringify(Pl.mine));
+  store.set('ishin_done', JSON.stringify(Pl.done));
+}
+function plInit(){
+  Pl.device = plDevice();
+  Pl.group = store.get('ishin_group');
+  Pl.ack = +store.get('ishin_ack') || 0;
+  try{ Pl.mine = JSON.parse(store.get('ishin_mine') || '{}'); }catch(e){ Pl.mine = {}; }
+  try{ Pl.done = JSON.parse(store.get('ishin_done') || '{}'); }catch(e){ Pl.done = {}; }
+  plRender(true);
+  plPoll();
+  document.addEventListener('visibilitychange', () => { if(!document.hidden) plRefresh(); });
+}
+let plSeq = 0, plApplied = 0;
+async function plRefresh(){
+  const my = ++plSeq;
+  try{
+    const r = await api('state');
+    if(my < plApplied) return;
+    plApplied = my;
+    if(r && r.ok){
+      Pl.state = r.state; Pl.err = false;
+      if(Pl.state.round < Pl.ack){ Pl.ack = 0; Pl.mine = {}; Pl.done = {}; Pl.edit = null; plSave(); }
+    } else Pl.err = true;
+  }catch(e){ Pl.err = true; }
+  plRender();
+}
+async function plPoll(){
+  await plRefresh();
+  setTimeout(plPoll, 3000 + Math.random() * 1500);
+}
+function plRender(force){
+  const st = Pl.state, r = st ? st.round : 0;
+  const key = [Pl.group, st ? r : '-', st ? st.phase : '-', Pl.err, Pl.ack >= r, Pl.mine[r] ?? '', Pl.edit === r, st ? st.topics[r-1] : '', st ? (cfgOf(st).practice ? 1 : 0) : ''].join('|');
+  if(key === Pl.key && !force) return;
+  Pl.key = key;
+  const cur = document.getElementById('ans');
+  if(cur){ Pl.draft = cur.value; Pl.draftR = +cur.dataset.r; }   // 入力途中の文字を守る
+  $app.innerHTML = plHtml();
+}
+function plHead(){
+  const st = Pl.state;
+  const rd = st && st.round > 0 && st.phase !== 'finished' && st.phase !== 'idle' ? `<span class="rd">${progLabel(st, st.round)}</span>` : '<span></span>';
+  return `<div class="pl-head"><span class="badge">${esc(Pl.group)}卓</span>${rd}</div>`;
+}
+function plHtml(){
+  if(!Pl.group){
+    return `<div class="pl"><div class="pl-main">
+      <div class="title-mark"><small>NOMIKAI GAME</small>以心伝心ゲーム</div>
+      <p class="lead">あなたの卓を選んでください</p>
+      <div class="gridg">${GROUPS.map(g => `<button class="gbtn" data-act="pick" data-g="${g}">${g}<small>卓</small></button>`).join('')}</div>
+    </div></div>`;
+  }
+  const st = Pl.state;
+  const foot = `<button class="linkbtn" data-act="chgroup">卓を変更する</button>`;
+  if(!st){
+    return `<div class="pl">${plHead()}<div class="pl-main"><p class="lead ${Pl.err ? '' : 'dots'}">${Pl.err ? '接続できません。電波を確認して、そのままお待ちください' : 'つないでいます'}</p></div>${foot}</div>`;
+  }
+  const r = st.round, topic = st.topics[r-1] || '';
+  const warn = Pl.err ? `<div class="warn">通信が不安定です（自動で再接続します）</div>` : '';
+  const mine = Pl.mine[r];
+  let body = '';
+  if(st.phase === 'finished'){
+    body = `<div class="title-mark">ゲーム終了！<br><small style="margin-top:10px">お疲れさまでした</small></div><p class="lead">前のスクリーンで結果発表をお楽しみに</p>`;
+  } else if(r === 0 || st.phase === 'idle'){
+    body = `<div class="title-mark"><small>PLEASE WAIT</small>もうすぐ始まります</div><p class="lead dots">司会の合図をお待ちください</p>`;
+  } else if(st.phase === 'topic'){
+    body = `<div class="title-mark"><small>${roundLabel(st, r)}</small>お題を発表します</div><p class="lead">前のスクリーンを見てね<br><span class="dots">回答スタートをお待ちください</span></p>`;
+  } else if(st.phase === 'closed'){
+    body = `<div class="title-mark"><small>${roundLabel(st, r)}</small>締め切りました</div>
+      ${mine !== undefined ? `<div class="myans">${esc(mine)}</div>` : `<p class="lead">この問題は回答できませんでした</p>`}
+      <p class="lead">前のスクリーンで結果を見よう<br><span class="dots">次の問題をお待ちください</span></p>`;
+  } else if(Pl.ack < r){
+    body = isPractice(st, r)
+      ? `<div class="splash"><div class="n" style="font-size:4rem;line-height:1.3;margin-bottom:.3rem">お試し</div><div class="of">まずは練習！得点には入りません</div>
+      <button class="btn red" data-act="next">次へ ▶</button></div>`
+      : `<div class="splash"><div class="n"><span>第</span>${r - (cfgOf(st).practice ? 1 : 0)}<span>問</span></div><div class="of">全${realTotal(st)}問中</div>
+      <button class="btn red" data-act="next">次へ ▶</button></div>`;
+  } else if(mine === undefined || Pl.edit === r){
+    body = `<div class="topic-card"><div class="lbl">お題</div><div class="topic">${esc(topic)}</div></div>
+      <form data-form="submit" autocomplete="off">
+        <input class="ans-in" id="ans" data-r="${r}" maxlength="30" placeholder="答えを入力" value="${esc((Pl.draftR === r && Pl.draft != null) ? Pl.draft : (mine !== undefined ? mine : ''))}" enterkeyhint="send">
+        <div style="height:12px"></div>
+        <button class="btn red" type="submit">${mine !== undefined ? '修正して送信' : '送信する'}</button>
+      </form>
+      ${Pl.msg ? `<div class="warn">${esc(Pl.msg)}</div>` : ''}`;
+  } else {
+    body = `<div class="okmark">✓</div><div class="title-mark" style="font-size:1.5rem">送信しました</div>
+      <div class="myans">${esc(mine)}</div>
+      <p class="lead">結果発表をお待ちください</p>
+      <button class="linkbtn" data-act="edit">答えを修正する</button>`;
+  }
+  return `<div class="pl">${plHead()}${warn}<div class="pl-main">${body}</div>${foot}</div>`;
+}
+async function plSubmit(){
+  const inp = document.getElementById('ans');
+  if(!inp) return;
+  const text = inp.value.trim();
+  const r = Pl.state.round;
+  if(!text){ Pl.msg = '答えを入力してください'; Pl.key = ''; plRender(true); return; }
+  const btn = $app.querySelector('button[type=submit]');
+  if(btn){ btn.disabled = true; btn.textContent = '送信中…'; }
+  try{
+    const res = await api('submit', { round: r, group: Pl.group, device: Pl.device, text });
+    if(res.ok){ Pl.mine[r] = text; Pl.edit = null; Pl.draft = null; Pl.msg = ''; plSave(); }
+    else Pl.msg = res.error === 'closed' ? '締め切られました' : '送信に失敗しました。もう一度押してください';
+  }catch(e){ Pl.msg = '送信に失敗しました。もう一度押してください'; }
+  Pl.key = ''; plRender(true);
+  if(Pl.msg === '締め切られました') plRefresh();
+}
+
+/* =====================================================
+   司会画面
+   流れ：お題 → お題＋集計 → 結果＋採点（卓ごと） → 順位  で1セット
+   ===================================================== */
+const H = { state:null, answers:[], players:[], pass:null, auth:false, sig:'', adminOpen:false, resetArm:false, err:false, saving:0, q:Promise.resolve(), marksQueued:false, inflight:0, html:'', vk:'', confirm:null };
+
+function stepKey(r){ return 'ishin_step_' + r; }
+function getStep(r){ return +store.get(stepKey(r)) || 0; }
+function setStep(r, v){ store.set(stepKey(r), v); }
+function getFinal(){ return +store.get('ishin_final') || 0; }
+const RANK_STEP = GROUPS.length;   // 0..7 = 各卓、8 = 順位
+
+function marksOf(r, g){
+  const v = (H.state.merges || {})[r + '|' + g];
+  return new Set(Array.isArray(v) ? v : []);
+}
+function hash32(str){ let h = 2166136261; for(let i = 0; i < str.length; i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+function tally(r, g){
+  const mk = marksOf(r, g);
+  const items = H.answers.filter(x => x.r === r && x.g === g)
+    .map(x => ({ id: x.d, label: x.a, on: mk.has(x.d) }))
+    .sort((a, b) => hash32(r + '|' + g + '|' + a.id) - hash32(r + '|' + g + '|' + b.id));
+  const n = items.length, hit = items.filter(e => e.on).length;
+  const rate = n ? hit / n : 0;
+  return { items, n, hit, rate, pts: Math.round(rate * 1000) / 10 };
+}
+function totals(upTo){
+  const c = cfgOf(H.state), t = {}; GROUPS.forEach(g => t[g] = 0);
+  for(let r = 1; r <= upTo; r++){
+    if(c.practice && r === 1) continue;        // お試しは得点に入れない
+    if(c.skip.includes(r)) continue;           // スキップした問も入れない
+    GROUPS.forEach(g => t[g] += tally(r, g).pts);
+  }
+  GROUPS.forEach(g => t[g] = Math.round(t[g] * 10) / 10);
+  return t;
+}
+function ranking(tot, thisRound){
+  const rows = GROUPS.map(g => ({ g, total: tot[g], add: thisRound ? tally(thisRound, g).pts : 0 }))
+    .sort((a, b) => b.total - a.total || a.g.localeCompare(b.g));
+  rows.forEach((x, i) => x.rank = (i > 0 && rows[i-1].total === x.total) ? rows[i-1].rank : i + 1);
+  return rows;
+}
+function roundTotals(r){ const t = {}; GROUPS.forEach(g => t[g] = tally(r, g).pts); return t; }
+function hcfg(){
+  const m = H.state.merges; if(!m._cfg || typeof m._cfg !== 'object') m._cfg = {};
+  if(!Array.isArray(m._cfg.skip)) m._cfg.skip = [];
+  return m._cfg;
+}
+function joined(g){ return H.players.filter(p => p.g === g).length; }
+function answered(r, g){ return H.answers.filter(a => a.r === r && a.g === g).length; }
+const fmt = n => (Math.round(n * 10) / 10).toString();
+
+function playerUrl(){
+  const o = store.get('ishin_url');
+  if(o) return o;
+  return location.href.split(/[?#]/)[0];
+}
+
+async function hInit(){
+  document.body.classList.add('host');
+  H.pass = store.get('ishin_pass');
+  await hLoad(true);
+  let tick = 0;
+  setInterval(() => {
+    const ph = H.state && H.state.phase;
+    if((ph === 'closed' || ph === 'finished') && (++tick % 4) !== 0) return;   // 採点中は回答が増えないので間引く
+    hLoad(false);
+  }, 2500);
+  document.addEventListener('keydown', e => {
+    if(!H.state || H.state.phase !== 'closed') return;
+    if(['INPUT','TEXTAREA'].includes(document.activeElement.tagName)) return;
+    if(e.key === 'ArrowRight' || e.key === ' '){ e.preventDefault(); hNext(); }
+    if(e.key === 'ArrowLeft'){ e.preventDefault(); hPrev(); }
+  });
+}
+let loadSeq = 0, loadApplied = 0;
+async function hLoad(first){
+  if(!DEMO && !H.pass){ H.auth = false; if(first) hRender(true); return; }
+  if(H.saving > 0) return;                    // 保存中は古い状態で上書きしない
+  if(!first && H.inflight > 0) return;        // 前の通信が終わっていなければ今回は見送る
+  const my = ++loadSeq; H.inflight++;
+  try{
+    const r = await api('host', { pass: H.pass || '' });
+    if(my < loadApplied || H.saving > 0) return;   // 追い越された古い応答は捨てる
+    loadApplied = my;
+    if(r.ok){
+      H.auth = true; H.err = false;
+      H.state = r.state; H.answers = r.answers; H.players = r.players;
+      if(!Array.isArray(H.state.topics)) H.state.topics = defaultState().topics;
+      if(!H.state.merges || typeof H.state.merges !== 'object') H.state.merges = {};
+    } else if(r.error === 'auth'){ H.auth = false; store.del('ishin_pass'); H.pass = null; }
+    else H.err = true;
+  }catch(e){ H.err = true; }
+  finally{ H.inflight--; }
+  hRender(first);
+}
+function hRender(force){
+  const ae = document.activeElement;
+  if(!force && ae && ae.tagName === 'INPUT') return;   // 入力中は再描画しない
+  const html = hHtml();
+  if(html === H.html) return;                          // 中身が同じなら描き直さない（アニメの再生・QR再描画を防ぐ）
+  const vk = [H.auth, H.state ? [H.state.phase, H.state.round, getStep(H.state.round), getFinal(), ].join(',') : ''].join('|');
+  $app.classList.toggle('noanim', vk === H.vk);        // 画面が切り替わったときだけアニメーション
+  H.vk = vk; H.html = html;
+  $app.innerHTML = html;
+  if(document.getElementById('qr')) drawQR();
+}
+function drawQR(){
+  const el = document.getElementById('qr');
+  if(!el || el.dataset.done) return;
+  el.dataset.done = 1;
+  try{ new QRCode(el, { text: playerUrl(), width: 280, height: 280, correctLevel: QRCode.CorrectLevel.M }); }
+  catch(e){ el.textContent = '（QRを表示できません。下のURLを共有してください）'; }
+}
+function topbar(extra){
+  const lobby = !H.state || H.state.phase === 'idle' || H.state.round === 0;
+  const demo = DEMO ? '<span class="demo">デモモード</span>' : '';
+  const brand = lobby ? `<div class="h-brand">以心伝心ゲーム${demo}</div>`
+                      : `<button class="h-brand" data-act="home" title="タイトルに戻る">以心伝心ゲーム${demo}</button>`;
+  return `<div class="h-top"><div class="h-sub">${extra || ''}${H.err ? ' ／ 通信エラー' : ''}</div>${brand}</div>`;
+}
+function board(topic, r, small){
+  const n = [...String(topic)].length, cls = n <= 11 ? 'l1' : n <= 18 ? 'l2' : n <= 28 ? 'l3' : 'l4';
+  return `<div class="board ${small ? 'sm' : ''}"><div class="t ${small ? '' : cls}">${esc(topic)}</div></div>`;
+}
+function modalHtml(kind){
+  const T = {
+    home:   ['タイトルに戻りますか？', '進行はいちばん最初の状態に戻ります。<br>これまでの回答と採点は残ります（消す場合は管理メニューの「全リセット」）。', 'タイトルに戻る'],
+    skip:   ['この問をスキップしますか？', 'この問は行わず、次のお題に進みます。<br>スキップした問は得点に入りません。', 'スキップする'],
+    finish: ['ここでゲームを終了しますか？', '残りの問は行わず、ここまでの得点で最終順位を発表します。', '終了して最終結果へ']
+  }[kind];
+  return `<div class="modal-bg"><div class="modal"><h2>${T[0]}</h2><p>${T[1]}</p>
+    <div class="row"><button class="hb ghost" data-act="confirmno">やめる</button><button class="hb" data-act="confirmyes">${T[2]}</button></div></div></div>`;
+}
+function hHtml(){ return hBody() + (H.confirm ? modalHtml(H.confirm) : ''); }
+function hBody(){
+  if(!H.auth){
+    return `<div class="hs"><div class="auth"><div class="h-brand">以心伝心ゲーム 司会画面</div>
+      <p class="mini">司会用パスワードを入力</p>
+      <form data-form="auth"><input id="pw" type="password" autocomplete="off" placeholder="パスワード"><div style="height:.8rem"></div>
+      <button class="hb" type="submit">ひらく</button></form></div></div>`;
+  }
+  const st = H.state;
+  if(st.phase === 'idle' || st.round === 0) return hLobby();
+  if(st.phase === 'topic') return hTopic();
+  if(st.phase === 'answering') return hAnswering();
+  if(st.phase === 'closed') return hReveal();
+  return hFinal();
+}
+function adminBox(){
+  if(!H.adminOpen) return `<div class="adm"><button class="hb ghost" data-act="admin">管理メニュー</button></div>`;
+  return `<div class="adm"><button class="hb ghost" data-act="admin">閉じる</button>
+    <button class="hb ghost" data-act="dummy" ${H.state.phase !== 'answering' ? 'disabled' : ''}>ダミー回答を入れる（練習用）</button>
+    <button class="hb ghost" data-act="reset">${H.resetArm ? '本当に全消去する → もう一度押す' : '全リセット（回答・進行を消去）'}</button></div>`;
+}
+function hLobby(){
+  const st = H.state, c = cfgOf(st), tot = GROUPS.reduce((s, g) => s + joined(g), 0);
+  const bad = location.protocol === 'file:' && !store.get('ishin_url');
+  return `<div class="hs">${topbar('参加受付中')}
+    <div class="lobby">
+      <div class="qrbox"><div class="cap">スマホでQRを読み取って参加</div><div id="qr"></div>
+        <input id="pubUrl" value="${esc(playerUrl())}" aria-label="参加用URL">
+        <div class="note">${bad ? '⚠ このURLはスマホで開けません。公開したURLを上の欄に貼ってください' : 'URLを書き換えるとQRも変わります'}</div></div>
+      <div style="display:flex;flex-direction:column;gap:1.2rem">
+        <div class="panel"><h3>参加状況　${tot}人</h3>
+          <div class="tiles">${GROUPS.map(g => `<div class="tile"><b>${g}</b><span>${joined(g)}人</span></div>`).join('')}</div></div>
+        <div class="panel"><h3>お題（クリックして編集）</h3>
+          ${st.topics.map((t, i) => { const pr = c.practice && i === 0;
+            return `<div class="topic-ed"><i class="${pr ? 'pr' : ''}">${pr ? '試' : i + 1 - (c.practice ? 1 : 0)}</i><input data-topic="${i}" value="${esc(t)}"><button class="x" data-act="deltopic" data-i="${i}" ${st.topics.length <= 1 ? 'disabled' : ''} aria-label="削除">×</button></div>`; }).join('')}
+          <div class="adm" style="margin-top:.7rem"><button class="hb ghost ${c.practice ? 'on' : ''}" data-act="practice">お試し問：${c.practice ? 'あり' : 'なし'}</button>
+            <button class="hb ghost" data-act="addtopic" ${st.topics.length >= 12 ? 'disabled' : ''}>＋ お題を追加</button>
+            <span class="mini" style="align-self:center">本番 ${realTotal(st)}問</span></div></div>
+        ${adminBox()}
+      </div>
+    </div>
+    <div class="h-bar"><button class="hb" data-act="start">${c.practice ? 'お試しをスタート ▶' : '第1問をスタート ▶'}</button></div></div>`;
+}
+/* ① お題 */
+function hTopic(){
+  const st = H.state, r = st.round;
+  return `<div class="hs">${topbar('')}
+    <div class="stage">${board(st.topics[r-1], r, false)}</div>
+    <div class="h-bar"><button class="hb ghost" data-act="skip">この問をスキップ</button><button class="hb ghost" data-act="finish">ここで終了</button>
+      <button class="hb" data-act="openans">回答受付を開始 ▶</button></div></div>`;
+}
+/* ② お題＋集計 */
+function hAnswering(){
+  const st = H.state, r = st.round;
+  const a = GROUPS.reduce((s, g) => s + answered(r, g), 0), j = Math.max(GROUPS.reduce((s, g) => s + joined(g), 0), a);
+  return `<div class="hs">${topbar(`${progLabel(st, r)} ・ 回答受付中`)}
+    ${board(st.topics[r-1], r, true)}
+    <div class="panel" style="margin-top:.6rem"><h3>回答状況　${a} / ${j}人</h3>
+      <div class="prog"><div style="width:${j ? a / j * 100 : 0}%"></div></div>
+      <div class="tiles">${GROUPS.map(g => { const aa = answered(r, g), jj = Math.max(joined(g), aa);
+        return `<div class="tile ${jj && aa >= jj ? 'full' : ''}"><b>${g}</b><span>${aa} / ${jj}</span></div>`; }).join('')}</div></div>
+    ${adminBox()}
+    <div class="h-bar"><button class="hb" data-act="close">締め切って採点へ ▶</button></div></div>`;
+}
+/* ③ 結果＋採点 ／ ④ 順位 */
+function hReveal(){
+  const st = H.state, r = st.round, s = getStep(r), isRank = s >= RANK_STEP;
+  let main = '';
+  if(!isRank){
+    const g = GROUPS[s], t = tally(r, g);
+    const tiles = t.items.length ? t.items.map((it, i) =>
+      `<button class="ans ${it.on ? 'on' : ''}" style="animation-delay:${i * 0.02}s" data-act="mark" data-g="${g}" data-k="${esc(it.id)}">${esc(it.label)}</button>`).join('')
+      : `<span class="card-t">回答がありません</span>`;
+    main = `${board(st.topics[r-1], r, true)}
+    <div class="card"><div class="card-top"><div class="card-g">${g}卓</div><div class="card-t">一致した答えをタップして ○ をつける</div><div class="card-n">${t.n}人回答</div></div>
+      <div class="ans-grid">${tiles}</div>
+      <div class="score"><div class="meter"><div style="width:${t.rate * 100}%"></div></div>
+        <div class="rate">${Math.round(t.rate * 100)}<small>%</small><em>${t.hit}/${t.n}人一致 → +${fmt(t.pts)}点</em></div></div>
+    </div>`;
+  } else {
+    const practice = isPractice(st, r);
+    const rows = practice ? ranking(roundTotals(r), r) : ranking(totals(r), r), maxT = Math.max(1, ...rows.map(x => x.total));
+    main = `<div class="title-big">${practice ? 'お試し<span>結果</span>（本番の得点には入りません）' : `${roundLabel(st, r)} 終了時点の<span>順位</span>`}</div><div class="rank">${rows.map((x, i) =>
+      `<div class="rrow ${x.rank <= 3 ? 'r' + x.rank : ''}" style="animation-delay:${i * .03}s"><div class="no">${x.rank}</div><div class="g">${x.g}卓</div>
+        <div class="bar"><div style="width:${x.total / maxT * 100}%"></div></div><div class="pt">${fmt(x.total)}点${practice ? '' : `<small>+${fmt(x.add)}</small>`}</div></div>`).join('')}</div>`;
+  }
+  const last = r >= st.total;
+  const nextLab = isPractice(st, r) ? '本番スタート ▶' : `${roundLabel(st, r + 1)}のお題へ ▶`;
+  const label = isRank ? (last ? '最終結果へ ▶' : nextLab) : (s === RANK_STEP - 1 ? '順位を見る ▶' : `${GROUPS[s + 1]}卓へ ▶`);
+  const sub = isRank ? '順位' : `採点 ・ ${GROUPS[s]}卓`;
+  return `<div class="hs ${isRank ? 'fit' : ''}">${topbar(`${progLabel(st, r)} ・ ${sub}`)}${main}
+    <div class="h-bar">
+      <button class="hb ghost" data-act="prev" ${s === 0 ? 'disabled' : ''}>◀ 戻る</button>
+      ${s === 0 ? `<button class="hb ghost" data-act="reopen">回答受付を再開</button>` : ''}
+      ${!isRank ? `<button class="hb ghost" data-act="torank">採点を終えて順位へ</button>` : (last ? '' : `<button class="hb ghost" data-act="finish">ここで終了</button>`)}
+      <button class="hb" data-act="next">${label}</button></div></div>`;
+}
+function hFinal(){
+  const st = H.state, c = cfgOf(st), rows = ranking(totals(c.last !== null ? c.last : st.total), 0), f = getFinal(), n = rows.length;
+  const maxT = Math.max(1, ...rows.map(x => x.total));
+  const html = rows.map((x, i) => {
+    const shown = f >= n - i;
+    return shown ? `<div class="rrow ${x.rank <= 3 ? 'r' + x.rank : ''}"><div class="no">${x.rank}</div><div class="g">${x.g}卓</div>
+      <div class="bar"><div style="width:${x.total / maxT * 100}%"></div></div><div class="pt">${fmt(x.total)}点</div></div>`
+      : `<div class="rrow hid"><div class="no">?</div><div class="g">？</div><div class="bar"><div style="width:0"></div></div><div class="pt">—</div></div>`;
+  }).join('');
+  return `<div class="hs fit">${topbar('最終結果')}<div class="title-big"><span>最終順位</span></div><div class="rank">${html}</div>
+    <div class="h-bar"><button class="hb ghost" data-act="finalprev" ${f === 0 ? 'disabled' : ''}>◀ 戻る</button>
+    <button class="hb" data-act="finalnext" ${f >= n ? 'disabled' : ''}>${f >= n ? '景品授与へ！' : (f === n - 1 ? '1位を発表 ▶' : '次を発表 ▶')}</button></div></div>`;
+}
+
+/* ----- 司会の操作 ----- */
+/* 画面は先に切り替え、サーバーへの保存は裏で順番に行う（Apps Scriptの遅さを待たない） */
+function enqueue(fn){
+  H.saving++;
+  H.q = H.q.then(async () => {
+    for(let i = 0; i < 3; i++){
+      try{ const r = await fn(); if(r && r.ok === false) throw new Error('ng'); H.err = false; return; }
+      catch(e){ H.err = true; await sleep(700 * (i + 1)); }
+    }
+    hRender(true);
+  }).finally(() => { H.saving--; if(H.saving === 0) loadApplied = ++loadSeq; });
+  return H.q;
+}
+function hSet(round, phase){
+  H.state.round = round; H.state.phase = phase;
+  hRender(true);
+  return enqueue(() => api('setState', { pass: H.pass || '', round, phase }));
+}
+function saveTopics(){
+  return enqueue(() => api('setTopics', { pass: H.pass || '', topics: JSON.stringify(H.state.topics) }));
+}
+async function finishGame(last){          // last：得点に数える最後の問（null＝すべて）
+  const c = hcfg(); c.last = last;
+  store.set('ishin_final', 0);
+  saveMarks();
+  await hSet(H.state.round, 'finished');
+}
+async function hNext(){
+  const st = H.state, r = st.round, s = getStep(r);
+  if(s < RANK_STEP){ setStep(r, s + 1); hRender(true); return; }
+  if(r < st.total){ await hSet(r + 1, 'topic'); }
+  else await finishGame(null);
+}
+function hPrev(){ const r = H.state.round, s = getStep(r); if(s > 0){ setStep(r, s - 1); hRender(true); } }
+function saveMarks(){
+  if(H.marksQueued) return H.q;               // 順番待ちの保存があれば、最新の内容でまとめて送る
+  H.marksQueued = true;
+  return enqueue(() => { H.marksQueued = false; return api('setMerges', { pass: H.pass || '', merges: JSON.stringify(H.state.merges) }); });
+}
+async function toggleMark(g, k){
+  const r = H.state.round, key = r + '|' + g, set = marksOf(r, g);
+  if(set.has(k)) set.delete(k); else set.add(k);
+  H.state.merges[key] = [...set];
+  hRender(true); await saveMarks();
+}
+async function dummy(){
+  const r = H.state.round, pool = ['ヤバい','やばい','むり','寝る','ねる','間に合わない','まにあわない','あした','勉強してない','わからん'];
+  const rows = [];
+  GROUPS.forEach((g, gi) => {
+    const n = gi === 7 ? 8 : 7;
+    for(let i = 0; i < n; i++){
+      const pick = Math.random() < .65 ? pool[Math.floor(Math.random() * 4)] : pool[Math.floor(Math.random() * pool.length)];
+      rows.push({ g, d: 'dummy_' + g + i + '_' + Math.random().toString(36).slice(2, 6), a: pick });
+    }
+  });
+  await api('bulk', { pass: H.pass || '', round: r, rows: JSON.stringify(rows) });
+  await hLoad(true);
+}
+
+/* =====================================================
+   イベント
+   ===================================================== */
+$app.addEventListener('click', async e => {
+  const b = e.target.closest('[data-act]');
+  if(!b) return;
+  const act = b.dataset.act;
+  if(!IS_HOST){
+    if(act === 'pick'){
+      Pl.group = b.dataset.g; store.set('ishin_group', Pl.group);
+      plRender(true);
+      try{ await api('join', { group: Pl.group, device: Pl.device }); }catch(err){}
+    }
+    if(act === 'chgroup'){ Pl.group = null; store.del('ishin_group'); plRender(true); }
+    if(act === 'next'){ Pl.ack = Pl.state.round; plSave(); plRender(true); }
+    if(act === 'edit'){ Pl.edit = Pl.state.round; plRender(true); }
+    return;
+  }
+  const st = H.state;
+  if(act === 'start'){ const c = hcfg(); c.skip = []; c.last = null; saveMarks(); await hSet(1, 'topic'); }
+  if(act === 'practice'){
+    const c = hcfg();
+    if(!c.practice){ st.topics.unshift('好きな食べ物は？'); c.practice = true; }
+    else if(st.topics.length > 1){ st.topics.shift(); c.practice = false; }
+    st.total = st.topics.length; hRender(true); saveTopics(); saveMarks();
+  }
+  if(act === 'addtopic' && st.topics.length < 12){ st.topics.push('新しいお題'); st.total = st.topics.length; hRender(true); saveTopics(); }
+  if(act === 'deltopic' && st.topics.length > 1){
+    const i = +b.dataset.i, c = hcfg();
+    st.topics.splice(i, 1); if(c.practice && i === 0) c.practice = false;
+    st.total = st.topics.length; hRender(true); saveTopics(); saveMarks();
+  }
+  if(act === 'torank'){ setStep(st.round, RANK_STEP); hRender(true); }
+  if(act === 'openans') await hSet(st.round, 'answering');
+  if(act === 'close'){ setStep(st.round, 0); await hSet(st.round, 'closed'); }
+  if(act === 'reopen') await hSet(st.round, 'answering');
+  if(act === 'next') await hNext();
+  if(act === 'prev') hPrev();
+  if(act === 'mark') await toggleMark(b.dataset.g, b.dataset.k);
+  if(act === 'home' || act === 'skip' || act === 'finish'){ H.confirm = act; hRender(true); }
+  if(act === 'confirmno'){ H.confirm = null; hRender(true); }
+  if(act === 'confirmyes'){
+    const kind = H.confirm; H.confirm = null;
+    if(kind === 'home'){
+      const c = hcfg(); c.skip = []; c.last = null; saveMarks();
+      for(let i = 1; i <= 20; i++) store.del(stepKey(i));
+      store.set('ishin_final', 0);
+      await hSet(0, 'idle');
+    }
+    if(kind === 'skip'){
+      const r = st.round, c = hcfg();
+      if(!c.skip.includes(r)) c.skip.push(r);
+      if(r < st.total){ saveMarks(); await hSet(r + 1, 'topic'); }
+      else await finishGame(null);
+    }
+    if(kind === 'finish') await finishGame(st.phase === 'topic' ? st.round - 1 : st.round);
+  }
+  if(act === 'finalnext'){ store.set('ishin_final', getFinal() + 1); hRender(true); }
+  if(act === 'finalprev'){ store.set('ishin_final', Math.max(0, getFinal() - 1)); hRender(true); }
+  if(act === 'admin'){ H.adminOpen = !H.adminOpen; H.resetArm = false; hRender(true); }
+  if(act === 'dummy') await dummy();
+  if(act === 'reset'){
+    if(!H.resetArm){ H.resetArm = true; hRender(true); setTimeout(() => { if(H.resetArm){ H.resetArm = false; hRender(true); } }, 5000); }
+    else {
+      H.resetArm = false; H.adminOpen = false;
+      const keepPractice = cfgOf(st).practice;
+      await api('reset', { pass: H.pass || '' });
+      for(let i = 1; i <= 20; i++) store.del(stepKey(i));
+      store.set('ishin_final', 0);
+      await hLoad(true);
+      H.state.total = H.state.topics.length;
+      if(keepPractice) hcfg().practice = true;
+      saveTopics(); saveMarks(); hRender(true);
+    }
+  }
+});
+$app.addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = e.target.dataset.form;
+  if(f === 'submit') plSubmit();
+  if(f === 'auth'){
+    const v = document.getElementById('pw').value;
+    H.pass = v; store.set('ishin_pass', v);
+    await hLoad(true);
+  }
+});
+$app.addEventListener('change', async e => {
+  const t = e.target;
+  if(!IS_HOST) return;
+  if(t.id === 'pubUrl'){
+    let v = t.value.trim().split(/[?#]/)[0];
+    if(v) store.set('ishin_url', v); else store.del('ishin_url');
+    hRender(true);
+    return;
+  }
+  if(t.dataset && t.dataset.topic !== undefined){
+    H.state.topics[+t.dataset.topic] = t.value.trim() || H.state.topics[+t.dataset.topic];
+    saveTopics();
+  }
+});
+
+/* ---------- 起動 ---------- */
+if(IS_HOST) hInit(); else plInit();
+</script>
+</body>
+</html>
